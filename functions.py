@@ -1,0 +1,53 @@
+import re
+
+#Regex til at genkende logformat
+b2b_api_log_patteren = re.compile(r"^\w+=[^|]+\|\w+=[^|]+\|\w+=[^|]+\|\w+=[^|]+\|\w+=[^|]+\|\w+=[^|]+\|\w+")
+linux_server_patteren = re.compile(r"^[A-Z]{1}[a-z]{2}\s[0-9]{2}\s[0-9]{2}\:[0-9]{2}\:[0-9]{2}\s\S+\s\S+(\[[0-9]+\])?\:\s.+$")
+
+#Regex til at genkende Linux-sikkerhedshændelserne:
+failed_ssh_login_pattern = re.compile(r"Failed password for .+ from .+ port \d+ ssh2")
+invalid_user_pattern = re.compile(r"Invalid user")
+sudo_auth_failure_pattern = re.compile(r"\(sudo:auth\): authentication failure; user=(\w+)")
+
+
+def detect_log_format(log_lines: str) -> str:
+    """Undersøger logfilens linjer og returnerer logformatet (B2B, Linux eller ukendt)."""
+    for log_line in log_lines:
+        match_api = b2b_api_log_patteren.search(log_line)
+        match_linux = linux_server_patteren.search(log_line)
+        
+        if match_api:
+            return ("B2B-API-log")
+        
+        if match_linux:
+            return ("Linux-serverlog")
+        
+        else:
+            return ("UNKNOWN LOGFORMAT") 
+
+def classify_linux_log_eventtype(log_line: str) -> str:
+    """Søger efter specifikke hændelsestyper i en Linux-loglinje og returnerer den, eller None."""
+
+    match_failed_ssh = failed_ssh_login_pattern.search(log_line)
+    match_invalid_user = invalid_user_pattern.search(log_line)
+    match_sudo = sudo_auth_failure_pattern.search(log_line)
+
+    if match_failed_ssh:
+        return "Failed SSH-login"
+
+    if match_invalid_user:
+        return "Unknown user login attempt"
+
+    if match_sudo:
+        return "Failed sudo authentication"
+
+    return None 
+
+def parse_log_line(log_line):
+    parsed_log_line = {}
+    for part in log_line.strip().split("|"):
+        if part.startswith("result="):
+            parsed_log_line["result"] = part.split("=", 1)[1]
+        if part.startswith("auth_status="):
+            parsed_log_line["auth_status"] = part.split("=", 1)[1]
+    return parsed_log_line
