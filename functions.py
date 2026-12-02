@@ -25,6 +25,27 @@ def detect_log_format(log_lines: str) -> str:
         else:
             return ("UNKNOWN LOGFORMAT") 
 
+def parse_linux_line(log_line):
+    """Parser en Linux-loglinje til en dictionary."""
+    dele = log_line.split()
+    data = {}
+    data["timestamp"] = dele[0] + " " + dele[1] + " " + dele[2]   # "Oct 21 08:15:11"
+    data["hostname"] = dele[3]
+    data["process"] = dele[4]
+    return data
+
+def parse_b2b_line(log_line):
+    parsed_log_line = {}
+    for part in log_line.strip().split("|"):
+        if part.startswith("result="):
+            parsed_log_line["result"] = part.split("=", 1)[1]
+        if part.startswith("auth_status="):
+            parsed_log_line["auth_status"] = part.split("=", 1)[1]
+        if part.startswith("timestamp="):                      
+            parsed_log_line["timestamp"] = part.split("=", 1)[1]
+    return parsed_log_line
+
+
 def classify_linux_log_eventtype(log_line: str) -> str:
     """Søger efter specifikke hændelsestyper i en Linux-loglinje og returnerer den, eller None."""
 
@@ -33,7 +54,7 @@ def classify_linux_log_eventtype(log_line: str) -> str:
     match_sudo = sudo_auth_failure_pattern.search(log_line)
 
     if match_failed_ssh:
-        return "Failed SSH-login"
+        return "Failled ssh login"
 
     if match_invalid_user:
         return "Unknown user login attempt"
@@ -43,11 +64,15 @@ def classify_linux_log_eventtype(log_line: str) -> str:
 
     return None 
 
-def parse_log_line(log_line):
-    parsed_log_line = {}
-    for part in log_line.strip().split("|"):
-        if part.startswith("result="):
-            parsed_log_line["result"] = part.split("=", 1)[1]
-        if part.startswith("auth_status="):
-            parsed_log_line["auth_status"] = part.split("=", 1)[1]
-    return parsed_log_line
+def classify_b2b_log_eventtype(log_line):
+    """Finder sikkerhedshændelsen i en B2B-loglinje, eller None."""
+    data = parse_b2b_line(log_line)
+    result = data.get("result")
+    if result == "AUTHENTICATION_FAILED":
+        return "AUTHENTICATION_FAILED"
+    if result == "AUTHORIZATION_FAILED":
+        return "AUTHORIZATION_FAILED"
+    if result == "RATE_LIMIT_EXCEEDED":
+        return "RATE_LIMIT_EXCEEDED"
+    return None
+
