@@ -11,7 +11,7 @@ B2B-API-log
 
 Programmet bruger tredjepartsbiblioteket tabulate, som installeres i et virtuelt miljø. Programmet skal derfor køres med det virtuelle miljøs fortolker.
 
-Først klones repoet, og projektet åbnes.
+Først klones repoet, og projektet åbnes:
 git clone - "repo-url"
 
 Lav det virtuelle miljø. Stå i projektmappen Eksamensprojekt-1-semester og skriv kommandoen:
