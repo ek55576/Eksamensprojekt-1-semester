@@ -30,8 +30,6 @@ def parse_linux_line(log_line):
     dele = log_line.split()
     data = {}
     data["timestamp"] = dele[0] + " " + dele[1] + " " + dele[2]   # "Oct 21 08:15:11"
-    data["hostname"] = dele[3]
-    data["process"] = dele[4]
     return data
 
 def parse_b2b_line(log_line): 
