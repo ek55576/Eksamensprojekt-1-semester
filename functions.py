@@ -20,7 +20,7 @@ def detect_log_format(log_lines: str) -> str:
             return ("B2B-API-log")
         
         if match_linux:
-            return ("Linux-serverlog")
+            return ("LINUX-SERVER-log")
         
         else:
             return ("UNKNOWN LOGFORMAT") 
@@ -34,7 +34,8 @@ def parse_linux_line(log_line):
     data["process"] = dele[4]
     return data
 
-def parse_b2b_line(log_line):
+def parse_b2b_line(log_line): 
+    """Parser en b2b_api loglinje til en dictionary"""
     parsed_log_line = {}
     for part in log_line.strip().split("|"):
         if part.startswith("result="):
@@ -54,13 +55,13 @@ def classify_linux_log_eventtype(log_line: str) -> str:
     match_sudo = sudo_auth_failure_pattern.search(log_line)
 
     if match_failed_ssh:
-        return "Failled ssh login"
+        return "Failled ssh login:"
 
     if match_invalid_user:
-        return "Unknown user login attempt"
+        return "Unknown user login attempt:"
 
     if match_sudo:
-        return "Failed sudo authentication"
+        return "Failed sudo authentication:"
 
     return None 
 
@@ -75,4 +76,3 @@ def classify_b2b_log_eventtype(log_line):
     if result == "RATE_LIMIT_EXCEEDED":
         return "RATE_LIMIT_EXCEEDED"
     return None
-

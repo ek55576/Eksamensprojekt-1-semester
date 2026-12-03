@@ -7,20 +7,16 @@ from functions import detect_log_format, classify_linux_log_eventtype, classify_
 
 project = Path.cwd()
 
-file_path = input("Angiv stien til logilen: ")
+file_path = input("Angiv stien til logfilen: ")
 log_file = project / file_path
-
 output_folder = project / "output"
-
 output_folder.mkdir(exist_ok=True)
-
 database_file = output_folder / "database.db"
 
-try:
-   with open(log_file, "r", encoding="utf-8") as file:
-        stripped_text_file = file.read().strip()
-        log_lines = stripped_text_file.splitlines()
 
+try:
+    with open(log_file, "r", encoding="utf-8") as file:
+        log_lines = file.read().strip().splitlines()
 except FileNotFoundError:
     print("Fejl: Filen blev ikke fundet")
     exit()
@@ -31,30 +27,14 @@ print()
 print("Logfilens logformat:", logformat)
 print("Antal registrerede loglinjer:", len(log_lines))
 print()
-print("logfilens sikkerhedshændelser:") # De sikkerhedshændelser som var kravet at dokumentere i opgaven
 
-counts = {}                                        # tom tælle-dictionary
-
-for log_line in log_lines:
-    if logformat == "Linux-serverlog":
-        event = classify_linux_log_eventtype(log_line)
-    elif logformat == "B2B-API-log":
-        event = classify_b2b_log_eventtype(log_line)
-    else:
-        event = None
-
-    if event:                                      
-        if event not in counts:
-            counts[event] = 0                      
-        counts[event] = counts[event] + 1          
-
-# Vis overblikket
-for event_type, count in counts.items():
-    print(event_type, count)
+if logformat == "UNKNOWN LOGFORMAT":
+    print("Logformatet kunne ikke genkendes.")
+    exit()
 
 
-connection = sqlite3.connect(database_file) #der oprettes forbindelse til data basen
-
+# Forbind til databasen, opret 
+connection = sqlite3.connect(":memory:")
 connection.execute("""
     CREATE TABLE IF NOT EXISTS security_events (
         event_id INTEGER PRIMARY KEY,
@@ -64,8 +44,48 @@ connection.execute("""
     )
 """)
 
+for log_line in log_lines:
+    if logformat == "LINUX-SERVER-log":
+        data = parse_linux_line(log_line)
+        event = classify_linux_log_eventtype(log_line)
+    elif logformat == "B2B-API-log":
+        data = parse_b2b_line(log_line)
+        event = classify_b2b_log_eventtype(log_line)
+    else:
+        data = {}
+        event = None
+
+    if event:
+        connection.execute(
+            "INSERT INTO security_events (timestamp, logformat, event_type) VALUES (?, ?, ?)",
+            (data.get("timestamp"), logformat, event)
+        )
+
+connection.commit()
 
 
+# Henter rækkerne fra databasen
+rows = connection.execute("SELECT timestamp, logformat, event_type FROM security_events").fetchall()
 
+counts = {}
+for row in rows:
+    event_type = row[2]
+    if event_type not in counts:
+        counts[event_type] = 0
+    counts[event_type] = counts[event_type] + 1
 
+print()
+print("Sikkerhedsoverblik (antal pr.type):")
+for event_type, count in counts.items():
+    print(event_type, count)
+print("")
 
+print("Strukturerede sikkerhedshændelser gemt i databasen:")
+table_text = tabulate(
+    rows,
+    headers=["Timestamp", "Logformat", "Event type"],
+    tablefmt="grid"
+)
+print(table_text)
+
+connection.close()  
