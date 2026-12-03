@@ -6,12 +6,12 @@ Linux-serverlog
 B2B-API-log
 
 #Sådan eksekveres programmet
-
-Programmet bruger tredjepartsbibloreket tabulate, så det skal køres fra et virtuelt miljø hvor bibloteket er installeret.
 -> programmet skal køres fra projektets rodmappe: Eksamensprojekt-1-semester
 -> Tjek med kommandoen pwd at du står det rigtige sted
 
-Download eller klon repoet, og åbn projektet.
+Programmet bruger tredjepartsbiblioteket tabulate, som installeres i et virtuelt miljø. Programmet skal derfor køres med det virtuelle miljøs fortolker.
+
+Først klones repoet, og projektet åbnes.
 git clone - "repo-url"
 
 Lav det virtuelle miljø. Stå i projektmappen Eksamensprojekt-1-semester og skriv kommandoen:
