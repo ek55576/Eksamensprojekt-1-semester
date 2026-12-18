@@ -15,15 +15,15 @@ Først klones repoet, og projektet åbnes:
 git clone - "repo-url"
 
 Lav det virtuelle miljø. Stå i projektmappen Eksamensprojekt-1-semester og skriv kommandoen:
-
+```
 python -m venv .venv
-
+```
 Installer pakkekravet tabulate i miljøet som man kan se i requirments.txt med kommandoen:
-
+```
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt  
-
+```
 Kør så programmet med miljøets pythonfortolker med kommandoen:
-
+```
 .\.venv\Scripts\python.exe main.py
-
+```
 Når programmet bedre om det, så skriv stien til logfilen fx logs/linux_server.log eller logs/b2b_api.log
