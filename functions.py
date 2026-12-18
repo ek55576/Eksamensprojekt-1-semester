@@ -10,7 +10,7 @@ invalid_user_pattern = re.compile(r"Invalid user")
 sudo_auth_failure_pattern = re.compile(r"\(sudo:auth\): authentication failure; user=(\w+)")
 
 
-def detect_log_format(log_lines: str) -> str:
+def detect_log_format(log_lines: list) -> str:
     """Undersøger logfilens linjer og returnerer logformatet (B2B, Linux eller ukendt)."""
     for log_line in log_lines:
         match_api = b2b_api_log_patteren.search(log_line)
@@ -24,7 +24,7 @@ def detect_log_format(log_lines: str) -> str:
         
     return ("UNKNOWN LOGFORMAT") 
 
-def parse_linux_line(log_line):
+def parse_linux_line(log_line: str) -> dict:
     """Parser en Linux-loglinje til en dictionary."""
     dele = log_line.split()
     data = {}
@@ -32,7 +32,7 @@ def parse_linux_line(log_line):
         data["timestamp"] = dele[0] + " " + dele[1] + " " + dele[2]   # Fx "Oct 21 08:15:11"
     return data
 
-def parse_b2b_line(log_line): 
+def parse_b2b_line(log_line: str) -> dict: 
     """Parser en b2b_api loglinje til en dictionary"""
     parsed_log_line = {}
     for part in log_line.strip().split("|"):
@@ -45,7 +45,7 @@ def parse_b2b_line(log_line):
     return parsed_log_line
 
 
-def classify_linux_log_eventtype(log_line: str) -> str:
+def classify_linux_log_eventtype(log_line: str) -> str | None:
     """Søger efter specifikke hændelsestyper i en Linux-loglinje og returnerer den, eller None."""
 
     match_failed_ssh = failed_ssh_login_pattern.search(log_line)
@@ -63,7 +63,7 @@ def classify_linux_log_eventtype(log_line: str) -> str:
 
     return None 
 
-def classify_b2b_log_eventtype(log_line):
+def classify_b2b_log_eventtype(log_line: str) -> str | None:
     """Finder sikkerhedshændelsen i en B2B-loglinje, eller None."""
     data = parse_b2b_line(log_line)
     result = data.get("result")
