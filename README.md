@@ -1,4 +1,4 @@
-#Loganalyse
+<img width="1962" height="1302" alt="image" src="https://github.com/user-attachments/assets/a4ec794f-0553-4e22-8009-570e48534ba1" />#Loganalyse
 
 Et log-analyseværktøj i Python, der automatisk genkender logformatet, finder sikkerhedsrelevante sikkerhedshændelser og viser et overbliv i terminalen.
 Programmet understøtter to logformater:
@@ -10,10 +10,10 @@ B2B-API-log
 -> Tjek med kommandoen pwd at du står det rigtige sted
 
 Programmet bruger tredjepartsbiblioteket tabulate, som installeres i et virtuelt miljø. Programmet skal derfor køres med det virtuelle miljøs fortolker.
-
+```
 Først klones repoet, og projektet åbnes:
 git clone - "repo-url"
-
+```
 Lav det virtuelle miljø. Stå i projektmappen Eksamensprojekt-1-semester og skriv kommandoen:
 ```
 python -m venv .venv
