@@ -1,4 +1,4 @@
-#Log-analyseværktøj
+#Log-analyseværktøj.
 Et log-analyseværktøj i Python, der automatisk genkender logformatet, finder sikkerhedsrelevante sikkerhedshændelser og viser et overbliv i terminalen.
 Programmet understøtter to logformater:
 Linux-serverlog 
