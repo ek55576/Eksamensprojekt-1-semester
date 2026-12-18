@@ -1,5 +1,4 @@
-<img width="1962" height="1302" alt="image" src="https://github.com/user-attachments/assets/a4ec794f-0553-4e22-8009-570e48534ba1" />#Loganalyse
-
+#Log-analyseværktøj
 Et log-analyseværktøj i Python, der automatisk genkender logformatet, finder sikkerhedsrelevante sikkerhedshændelser og viser et overbliv i terminalen.
 Programmet understøtter to logformater:
 Linux-serverlog 
